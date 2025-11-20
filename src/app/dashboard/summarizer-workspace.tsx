@@ -5,12 +5,11 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Loader2, Youtube, Sparkles, Wand2, Info } from 'lucide-react';
+import { Loader2, Youtube, Sparkles, Wand2 } from 'lucide-react';
 import { generateSummaryAndNarration } from '@/app/actions';
 import { useToast } from '@/hooks/use-toast';
 import { VideoPreview } from '@/components/video/video-preview';
 import { RecentVideos } from '@/components/video/recent-videos';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 type Result = {
   summary: string;
@@ -67,13 +66,14 @@ export default function SummarizerWorkspace() {
                 </CardDescription>
                 </CardHeader>
                 <form onSubmit={handleSubmit}>
-                    <CardContent className="space-y-4">
+                    <CardContent>
                         <div className="space-y-2">
                         <Label htmlFor="youtube-url" className="flex items-center gap-2">
                             <Youtube className="w-4 h-4" /> YouTube URL
                         </Label>
                         <Input 
-                            id="youtube-url" 
+                            id="youtube-url"
+                            type="url" 
                             placeholder="https://www.youtube.com/watch?v=..."
                             value={videoUrl}
                             onChange={(e) => setVideoUrl(e.target.value)}
