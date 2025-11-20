@@ -11,7 +11,9 @@ import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
 const SummarizeVideoWithAIInputSchema = z.object({
-  videoTranscript: z.string().describe('The transcript of the YouTube video.'),
+  videoTranscript: z.string().optional().describe('The transcript of the YouTube video.'),
+  videoTitle: z.string().describe("The title of the YouTube video."),
+  videoDescription: z.string().describe("The description of the YouTube video.")
 });
 export type SummarizeVideoWithAIInput = z.infer<typeof SummarizeVideoWithAIInputSchema>;
 
@@ -31,9 +33,15 @@ const summarizeVideoPrompt = ai.definePrompt({
   output: {schema: SummarizeVideoWithAIOutputSchema},
   prompt: `You are an AI expert in creating concise summaries of YouTube videos.
 
-  Please generate a summary of the following video transcript:
+  Your goal is to generate a compelling 60-second summary.
 
+  Use the following information. If a transcript is available, prioritize it as the primary source. If not, use the title and description to create the best possible summary.
+
+  Title: {{{videoTitle}}}
+  Description: {{{videoDescription}}}
+  {{#if videoTranscript}}
   Transcript: {{{videoTranscript}}}
+  {{/if}}
   `,
 });
 

@@ -5,15 +5,17 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Loader2, Youtube, Sparkles, Wand2 } from 'lucide-react';
+import { Loader2, Youtube, Sparkles, Wand2, Info } from 'lucide-react';
 import { generateSummaryAndNarration } from '@/app/actions';
 import { useToast } from '@/hooks/use-toast';
 import { VideoPreview } from '@/components/video/video-preview';
 import { RecentVideos } from '@/components/video/recent-videos';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 type Result = {
   summary: string;
   audio: string;
+  status?: string;
 };
 
 export default function SummarizerWorkspace() {
@@ -33,6 +35,12 @@ export default function SummarizerWorkspace() {
         throw new Error(response.error);
       }
       setResult(response as Result);
+      if (response.status) {
+        toast({
+            title: 'Heads up!',
+            description: response.status,
+        })
+      }
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : 'An unknown error occurred.';
       toast({
