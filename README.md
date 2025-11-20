@@ -42,3 +42,4 @@ Open [http://localhost:9002](http://localhost:9002) with your browser to see the
     - A Genkit flow sends the text content to an AI model to generate a concise summary.
     - Another flow takes the summary and uses a Text-to-Speech model to create narration audio.
 4.  **View Output**: The generated summary and audio are presented in a video-style preview, ready for you to review, copy, or share.
+# VideoSummarizer
