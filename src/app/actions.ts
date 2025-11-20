@@ -2,14 +2,48 @@
 
 import { summarizeVideoWithAI } from '@/ai/flows/summarize-video-with-ai';
 import { generateAINarration } from '@/ai/flows/generate-ai-narration';
+import { YoutubeTranscript } from 'youtube-transcript';
 
-export async function generateSummaryAndNarration(transcript: string) {
-  if (!transcript) {
-    return { error: 'Transcript is empty. Please provide a transcript to generate a summary.' };
+function getYouTubeVideoId(url: string): string | null {
+    try {
+        const urlObj = new URL(url);
+        if (urlObj.hostname === 'youtu.be') {
+            return urlObj.pathname.slice(1);
+        }
+        if (urlObj.hostname.includes('youtube.com')) {
+            const videoId = urlObj.searchParams.get('v');
+            if (videoId) {
+                return videoId;
+            }
+        }
+    } catch (error) {
+        console.error('Invalid URL:', error);
+    }
+    return null;
+}
+
+export async function generateSummaryAndNarration(videoUrl: string) {
+  if (!videoUrl) {
+    return { error: 'YouTube URL is required.' };
+  }
+
+  const videoId = getYouTubeVideoId(videoUrl);
+
+  if (!videoId) {
+    return { error: 'Invalid YouTube URL provided.' };
   }
   
   try {
-    // Step 1: Generate the summary from the transcript
+    // Step 1: Get the transcript from the YouTube video
+    console.log(`Fetching transcript for video ID: ${videoId}...`);
+    const transcriptParts = await YoutubeTranscript.fetchTranscript(videoId);
+    if (!transcriptParts || transcriptParts.length === 0) {
+      return { error: 'Could not retrieve transcript for this video. It might have transcripts disabled.' };
+    }
+    const transcript = transcriptParts.map(part => part.text).join(' ');
+    console.log('Transcript fetched.');
+
+    // Step 2: Generate the summary from the transcript
     console.log('Generating summary...');
     const summaryResult = await summarizeVideoWithAI({ videoTranscript: transcript });
     const summary = summaryResult.summary;
@@ -19,7 +53,7 @@ export async function generateSummaryAndNarration(transcript: string) {
         throw new Error('The AI failed to generate a summary.');
     }
 
-    // Step 2: Generate narration from the summary
+    // Step 3: Generate narration from the summary
     console.log('Generating narration...');
     const narrationResult = await generateAINarration(summary);
     const audio = narrationResult.media;
@@ -33,6 +67,6 @@ export async function generateSummaryAndNarration(transcript: string) {
   } catch (error) {
     console.error('Error in generation process:', error);
     const message = error instanceof Error ? error.message : 'An unknown error occurred during generation.';
-    return { error: message };
+    return { error: `An error occurred: ${message}` };
   }
 }
