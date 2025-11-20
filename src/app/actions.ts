@@ -37,11 +37,12 @@ export async function generateSummaryAndNarration(videoUrl: string) {
     // Step 1: Get the transcript from the YouTube video
     console.log(`Fetching transcript for video ID: ${videoId}...`);
     const transcriptParts = await YoutubeTranscript.fetchTranscript(videoId);
-    if (!transcriptParts || transcriptParts.length === 0) {
-      return { error: 'Could not retrieve transcript for this video. It might have transcripts disabled.' };
-    }
     const transcript = transcriptParts.map(part => part.text).join(' ');
     console.log('Transcript fetched.');
+
+    if (!transcript || transcript.length === 0) {
+      return { error: 'Could not retrieve transcript for this video. It might have transcripts disabled or is in an unsupported format.' };
+    }
 
     // Step 2: Generate the summary from the transcript
     console.log('Generating summary...');
@@ -66,6 +67,9 @@ export async function generateSummaryAndNarration(videoUrl: string) {
     return { summary, audio };
   } catch (error) {
     console.error('Error in generation process:', error);
+    if (error instanceof Error && error.message.includes('transcript')) {
+        return { error: 'Could not retrieve transcript for this video. It might have transcripts disabled or is in an unsupported format.' };
+    }
     const message = error instanceof Error ? error.message : 'An unknown error occurred during generation.';
     return { error: `An error occurred: ${message}` };
   }
