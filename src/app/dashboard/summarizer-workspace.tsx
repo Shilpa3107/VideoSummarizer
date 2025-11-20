@@ -92,7 +92,7 @@ export default function SummarizerWorkspace() {
                         ) : (
                             <>
                             <Sparkles className="mr-2 h-4 w-4" />
-                            Generate Summary & Video
+                            Generate Summary &amp; Video
                             </>
                         )}
                         </Button>
